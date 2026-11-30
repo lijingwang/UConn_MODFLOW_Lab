@@ -1,27 +1,40 @@
-# UConn MODFLOW Lab — ERTH 4750
+# UConn MODFLOW Lab
 
-**Author:** Lijing Wang (lijing.wang@uconn.edu) — University of Connecticut
+**Author:** Lijing Wang (lijing.wang@uconn.edu), University of Connecticut
 
-Co-authored with Claude ;) 
+Co-authored with Claude ;)
 
-This repository contains a progressive series of Jupyter notebooks that build a data-driven MODFLOW 6 groundwater model for the UConn Forest catchment, from raw data download through steady-state and transient simulation.
+A progressive series of Jupyter notebooks for MODFLOW 6 groundwater modeling with FloPy. It has two parts: a **toy model** (a 3-layer box with a flat land surface) to learn the workflow, and a **real model** of the UConn Forest (Fenton River) catchment, from a simple layered version up to a data-driven steady-state and transient model.
+
+* **ERTH 4735, Introduction to Groundwater Hydrology:** notebooks 00 to 02 (toy model) and `UConn_Forest/05a` (simple layered Fenton model).
+* **ERTH 4750, Machine Learning and Numerical Modeling for Hydrology:** notebooks 00 and `UConn_Forest/03` to `06` (data-driven model).
 
 ---
 
 ## Notebooks
-00-02 is for ERTH 4735 Introduction to Groundwater Hydrology
-03-06 is for ERTH 4750 Machine Learning and Numerical Modeling for Hydrology
+
+**Setup**
 
 | # | Notebook | Key concepts |
 |---|---|---|
-| 00 | MODFLOW Installation | Compile mf6 from source with `mfpymake`; save to Google Drive |
-| 01 | Steady-State Example | Structured grid, CHD, RCH, flopy basics |
-| 02 | Model Calibration | Manual Calibration only |
-| 03 | Model Input Data Prep | USGS 3DEP DEM, NHDPlus, SSURGO, GLHYMPS, SoilGrids BDTICM |
-| 04 | Baseflow Separation | Eckhardt (2008) recursive filter, BFI, USGS NWIS download |
-| 05 | Steady-State MODFLOW | Spatially variable K/Sy, DRN surface drain, Newton solver |
-| 06 | Transient MODFLOW | STO, UZF unsaturated zone ET, monthly stress periods, ATS |
+| 00 | `00_MODFLOW_Installation` | Compile mf6 from source with `mfpymake`; save to Google Drive |
 
+**Part 1: Toy model (3 layers, flat land surface)**
+
+| # | Notebook | Key concepts |
+|---|---|---|
+| 01 | `01_Toy_Steady_State` | Structured grid, CHD, RCH, FloPy basics |
+| 02 | `02_Toy_Calibration` | Manual calibration against observed water tables |
+
+**Part 2: UConn Forest (Fenton River watershed)**
+
+| # | Notebook | Key concepts |
+|---|---|---|
+| 03 | `UConn_Forest/03_Steady_State_Simple_Layers` | Real DEM, 3 uniform layers (soil, till, bedrock), stream drains, calibration to one well, recharge scenario |
+| 04 | `UConn_Forest/04_Model_Input_Data_Prep` | USGS 3DEP DEM, NHDPlus, SSURGO, GLHYMPS, SoilGrids BDTICM |
+| 05 | `UConn_Forest/05_Baseflow_Separation` | Eckhardt (2008) recursive filter, BFI, USGS NWIS download, recharge |
+| 06 | `UConn_Forest/06_Steady_State_MODFLOW` | Spatially variable K and Sy, DRN surface drain, Newton solver |
+| 07 | `UConn_Forest/07_Transient_MODFLOW` | STO, UZF unsaturated zone ET, monthly stress periods, ATS |
 
 ---
 
@@ -30,27 +43,30 @@ This repository contains a progressive series of Jupyter notebooks that build a 
 ```
 UConn_MODFLOW_Lab/
 ├── 00_MODFLOW_Installation.ipynb       # Install and compile MODFLOW 6
-├── 01_Run_Steady_State_Model.ipynb     # Introductory steady-state example
-├── 02_Model_Calibration_and_Prediction.ipynb  # Calibration concepts
-└── UConn_Forest/
-    ├── 03_Model_Input_Data_Prep.ipynb  # Download all spatial inputs
-    ├── 04_Recharge_from_Baseflow_Separation.ipynb  # Eckhardt baseflow filter
-    ├── 05_Steady_State_MODFLOW.ipynb   # Data-driven steady-state model
-    ├── 06_Transient_MODFLOW.ipynb      # Monthly transient model with UZF
-    ├── UConn_forest.shp                # Watershed boundary (WGS84)
-    ├── Pumping_well.shp                # Hypothetical pumping well location
+├── 01_Toy_Steady_State.ipynb           # Part 1: toy model, flat surface, 3 layers
+├── 02_Toy_Calibration.ipynb            # Part 1: calibration concepts
+└── UConn_Forest/                       # Part 2: real watershed
+    ├── 03_Steady_State_Simple_Layers.ipynb  # Simple 3-layer model on the real DEM
+    ├── fenton_modflow.py               # Helper code used by 03
+    ├── 04_Model_Input_Data_Prep.ipynb  # Download all spatial inputs
+    ├── 05_Baseflow_Separation.ipynb    # Eckhardt baseflow filter and recharge
+    ├── 06_Steady_State_MODFLOW.ipynb   # Data-driven steady-state model
+    ├── 07_Transient_MODFLOW.ipynb      # Monthly transient model with UZF
+    ├── UConn_Forest_boundary.shp       # Watershed boundary (+ .shx .dbf .prj .cpg .qmd)
+    ├── pumping_well.shp                # Hypothetical pumping well (+ .shx .dbf .prj .cpg)
     ├── HBV_inputs_UConn_Forest/        # Climate data (P, T, PET)
     │   ├── inputPrecipTemp.csv         # Daily precipitation and temperature
     │   └── inputMonthlyTempEvap.csv    # Monthly mean T and PET
-    └── model_inputs/                   # Pre-processed 10 m rasters
+    └── model_inputs/                   # Pre-processed 10 m rasters and vectors
         ├── dem_10m.tif                 # USGS 3DEP DEM (UTM Zone 18N)
-        ├── soil_ksat.tif               # Saturated K [m/s] — SSURGO
-        ├── soil_Sy.tif                 # Specific yield — SSURGO
-        ├── soil_porosity.tif           # Total porosity — SSURGO
-        ├── soil_depth_m.tif            # Soil profile depth [m] — SSURGO
-        ├── depth_to_bedrock_m.tif      # Depth to bedrock [m] — SoilGrids BDTICM
-        ├── regolith_glhymps.shp        # Regolith K and porosity — GLHYMPS
+        ├── soil_ksat.tif               # Saturated K [m/s], SSURGO
+        ├── soil_Sy.tif                 # Specific yield, SSURGO
+        ├── soil_porosity.tif           # Total porosity, SSURGO
+        ├── soil_depth_m.tif            # Soil profile depth [m], SSURGO
+        ├── depth_to_bedrock_m.tif      # Depth to bedrock [m], SoilGrids BDTICM
+        ├── regolith_glhymps.shp        # Regolith K and porosity, GLHYMPS
         ├── soil_ssurgo.shp             # SSURGO soil polygons
+        ├── soil_ssurgo_table.csv       # SSURGO map unit properties
         └── streams_nhd.shp             # NHDPlus V2 stream network
 ```
 
@@ -96,7 +112,7 @@ If you would like to access the predownloaded datasets GLHYMPS.shp or BDTICM_M_2
 
 
 ### 4. Run notebooks in order
-Each notebook begins with a **Google Colab setup cell** that mounts your Drive and sets the working directory automatically. Run that cell first, then proceed sequentially from 00, 01, 02 for ERTH 4735, and 00, 03, 04, 05, 06 for ERTH 4750. 
+Each notebook begins with a **Google Colab setup cell** that mounts your Drive and sets the working directory automatically. Run that cell first, then proceed in order: 00, 01, 02, 03 for ERTH 4735, and 00, 04, 05, 06, 07 for ERTH 4750.
 
 ---
 
@@ -122,17 +138,17 @@ baseflow       # Eckhardt baseflow filter
 
 The following are **not** tracked by git (see `.gitignore`):
 
-- `GLHYMPS/` and `SoilGrids/` — large raw data files (download separately)
-- `ERTH4750_SS_DataDriven/` and `ERTH4750_TR_DataDriven/` — binary model output (`.hds`, `.cbc`, etc.)
-- `mf6` executable — compiled separately in notebook 00
+- `GLHYMPS/` and `SoilGrids/`: large raw data files (download separately)
+- `ERTH4750_SS_DataDriven/` and `ERTH4750_TR_DataDriven/`: binary model output (`.hds`, `.cbc`, etc.)
+- `mf6` executable: compiled separately in notebook 00
 
 ---
 
 ## References
 
-- Gleeson et al. (2014); Huscroft et al. (2018) — GLHYMPS 2.0 global hydrogeology
-- Eckhardt (2008) — recursive digital filter for baseflow separation
-- Niswonger et al. (2011) — MODFLOW-NWT unsaturated zone flow package (UZF)
-- Langevin et al. (2017) — MODFLOW 6 documentation
-- USGS 3DEP — [https://www.usgs.gov/3d-elevation-program](https://www.usgs.gov/3d-elevation-program)
-- SSURGO — [https://www.nrcs.usda.gov/resources/data-and-reports/ssurgo](https://www.nrcs.usda.gov/resources/data-and-reports/ssurgo)
+- Gleeson et al. (2014); Huscroft et al. (2018): GLHYMPS 2.0 global hydrogeology
+- Eckhardt (2008): recursive digital filter for baseflow separation
+- Niswonger et al. (2011): MODFLOW-NWT unsaturated zone flow package (UZF)
+- Langevin et al. (2017): MODFLOW 6 documentation
+- USGS 3DEP: [https://www.usgs.gov/3d-elevation-program](https://www.usgs.gov/3d-elevation-program)
+- SSURGO: [https://www.nrcs.usda.gov/resources/data-and-reports/ssurgo](https://www.nrcs.usda.gov/resources/data-and-reports/ssurgo)
