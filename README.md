@@ -6,8 +6,8 @@ Co-authored with Claude ;)
 
 A progressive series of Jupyter notebooks for MODFLOW 6 groundwater modeling with FloPy. It has two parts: a **toy model** (a 3-layer box with a flat land surface) to learn the workflow, and a **real model** of the UConn Forest (Fenton River) catchment, from a simple layered version up to a data-driven steady-state and transient model.
 
-* **ERTH 4735, Introduction to Groundwater Hydrology:** notebooks 00 to 02 (toy model) and `UConn_Forest/05a` (simple layered Fenton model).
-* **ERTH 4750, Machine Learning and Numerical Modeling for Hydrology:** notebooks 00 and `UConn_Forest/03` to `06` (data-driven model).
+* **ERTH 4735, Introduction to Groundwater Hydrology:** notebooks 00 to 02 (toy model) and `UConn_Forest/03` (simple layered Fenton model).
+* **ERTH 4750, Machine Learning and Numerical Modeling for Hydrology:** notebooks 00 and `UConn_Forest/04` to `07` (data-driven model).
 
 ---
 
